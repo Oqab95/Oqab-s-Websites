@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmed Oqab Vocab | Vocabulary Builder Level B</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#15803d',
+                        accent: '#f59e0b',
+                        saudi: '#006C35'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .transition-transform-700 { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+
+        .game-card { transition: all 0.2s ease; cursor: pointer; user-select: none; }
+        .game-card:hover { transform: scale(1.02); }
+        .game-card.selected { border-color: #0ea5e9; background-color: #e0f2fe; box-shadow: 0 0 0 2px #0ea5e9; }
+        .game-card.matched { background-color: #dcfce7; border-color: #22c55e; color: #166534; pointer-events: none; opacity: 0.7; }
+        .game-card.wrong { background-color: #fee2e2; border-color: #ef4444; animation: shake 0.4s; }
+        
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+
+        #ws-grid { touch-action: none; }
+        .ws-cell { transition: background-color 0.1s, color 0.1s; cursor: pointer; user-select: none; font-weight: 800; text-align: center; display: flex; align-items: center; justify-content: center; }
+        .ws-selected { background-color: #fbcfe8 !important; color: #db2777 !important; font-weight: 900; }
+        .ws-found { background-color: #bbf7d0 !important; color: #166534 !important; font-weight: 900; }
+        .ws-word-found { text-decoration: line-through; opacity: 0.5; background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+        
+        .collocation-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease;
+        }
+        .collocation-content.open { max-height: 300px; }
+        
+        #main-header {
+            transition: transform 0.3s ease-in-out;
+        }
+        #main-header.header-hidden {
+            transform: translateY(-100%);
+        }
+
+        /* Utility for modal positioning to avoid alert() */
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #334155;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 9999;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideUpFade 0.3s ease-out forwards;
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden" id="app-body">
+
+    <header id="main-header" class="sticky top-0 bg-slate-900 text-white shadow-md z-50 flex-none border-b border-slate-800 p-2 sm:p-3 relative">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            
+            <div class="flex items-center gap-2 sm:gap-3 group">
+                <button id="global-home-btn" onclick="handleLogoClick()" class="text-slate-300 hover:text-white hover:bg-slate-800 bg-slate-800/50 p-2 sm:px-3 sm:py-2 rounded-xl transition-colors border border-slate-700 flex items-center gap-2 font-bold text-sm shadow-sm" title="Home">
+                    <i class="fas fa-home"></i>
+                </button>
+                <button id="global-back-btn" onclick="goBack()" class="hidden text-slate-300 hover:text-white hover:bg-slate-800 bg-slate-800/50 p-2 sm:px-3 sm:py-2 rounded-xl transition-colors border border-slate-700 flex items-center gap-2 font-bold text-sm shadow-sm">
+                    <i class="fas fa-arrow-left"></i> <span id="global-back-text" class="hidden sm:inline">Back</span>
+                </button>
+
+                <!-- Click handler updated to ensure ss can only enter via login form -->
+                <div class="flex items-center gap-2 sm:gap-3 cursor-pointer" onclick="handleLogoClick()">
+                    <img src="WhatsApp Image 2026-08-18 at 1.45.02 PM.jpeg" alt="Ahmed Oqab Vocab Logo" class="h-9 sm:h-11 rounded-full border border-sky-400/30 object-cover bg-white" onerror="this.src='https://placehold.co/100x100/0ea5e9/ffffff?text=AO'">
+                    <div class="flex flex-col">
+                        <span class="leading-none font-black text-white text-base sm:text-lg lg:text-xl tracking-tight">Ahmed Oqab Vocab</span>
+                        <div class="text-[10px] sm:text-xs font-bold text-slate-400 flex items-center gap-1 sm:gap-2 mt-0.5">
+                            <span class="uppercase tracking-wider text-sky-400">Level B</span>
+                            <span class="text-slate-600">|</span>
+                            <span id="banner-active-unit-text" class="text-amber-400 font-extrabold flex items-center gap-1"><i class="fas fa-layer-group text-[10px]"></i> Unit 1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+                    <button onclick="changeZoom(-0.05)" class="text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-700 transition" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
+                    <button onclick="resetZoom()" class="text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-700 transition text-xs font-bold" title="Reset Zoom">100%</button>
+                    <button onclick="changeZoom(0.05)" class="text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-700 transition" title="Zoom In"><i class="fas fa-search-plus"></i></button>
+                </div>
+
+                <div class="flex items-center">
+                    <select id="header-unit-select" onchange="changeUnitFromDropdown(this.value)" class="bg-slate-800 border border-slate-700 hover:border-slate-500 text-white rounded-lg px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer transition-colors shadow-inner">
+                    </select>
+                </div>
+                
+                <!-- New Visits Icon in Header (hidden until logged in) -->
+                <div id="header-visits" class="hidden flex items-center gap-1 text-sky-300 bg-slate-800 px-2 py-1.5 rounded-lg border border-slate-700 text-xs sm:text-sm font-bold" title="Platform Visits">
+                    <i class="fas fa-eye"></i> <span id="header-visit-count">0</span>
+                </div>
+
+                <div id="nav-user-info" class="hidden flex items-center gap-2 sm:gap-3 pl-2 sm:pl-4 border-l border-slate-700">
+                    <div class="hidden lg:flex items-center gap-2 font-semibold text-slate-300">
+                        <div class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-xs" id="nav-avatar">U</div>
+                        <span id="nav-student-name" class="text-sm"></span>
+                    </div>
+                    <div class="bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 px-2.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1 shadow-inner border border-amber-500/30">
+                        <i class="fas fa-star text-amber-500"></i> <span id="nav-xp">0</span> XP
+                    </div>
+                    <button onclick="logout()" class="text-slate-400 hover:text-red-400 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm font-bold" title="Exit Class">
+                        <i class="fas fa-sign-out-alt"></i> <span class="hidden md:inline">Exit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 relative bg-slate-50" id="main-container">
+        
+        <!-- Login View -->
+        <div id="view-login" class="max-w-md mx-auto mt-6 md:mt-12 glass-card p-8 rounded-3xl shadow-xl border border-slate-100 text-center fade-in">
+            <div class="mb-6 flex justify-center">
+                 <img src="WhatsApp Image 2026-08-18 at 1.45.02 PM.jpeg" alt="Ahmed Oqab Vocab Logo" class="w-24 h-24 rounded-full shadow-xl border-4 border-white object-cover bg-white" onerror="this.src='https://placehold.co/200x200/0ea5e9/ffffff?text=AO'">
+            </div>
+            <h1 class="text-2xl font-black mb-1 text-slate-800">Welcome to Class!</h1>
+            <p class="text-slate-500 mb-6 font-medium text-sm">Enter your full name to start learning.</p>
+            
+            <div class="space-y-6">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm text-left">
+                    <h3 class="font-bold text-slate-700 mb-4 text-lg"><i class="fas fa-user-graduate text-primary mr-2"></i> Student Entry</h3>
+                    <div class="space-y-4 mb-5">
+                        <input type="text" id="login-fname" placeholder="First Name" class="w-full px-5 py-3.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm">
+                        <input type="text" id="login-lname" placeholder="Last Name" class="w-full px-5 py-3.5 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm" onkeypress="if(event.key === 'Enter') loginAsStudent()">
+                    </div>
+                    <button onclick="loginAsStudent()" class="w-full bg-primary hover:bg-sky-600 text-white py-3.5 rounded-xl font-bold text-lg transition shadow-md flex items-center justify-center gap-2">
+                        Start Learning <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <p id="login-error" class="text-red-500 text-sm mt-2 hidden text-center"><i class="fas fa-exclamation-circle"></i> Please enter both First and Last names.</p>
+                </div>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink-0 mx-4 text-slate-400 text-xs font-bold tracking-wider uppercase">Teacher Portal</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <button onclick="openTeacherModal()" class="w-full bg-white border-2 border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-700 p-3.5 rounded-xl font-bold transition flex items-center justify-center gap-3">
+                    <i class="fas fa-chalkboard-teacher text-lg text-slate-600"></i> Teacher Access
+                </button>
+            </div>
+            
+            <div class="mt-8 pt-4 border-t border-slate-200 text-xs text-slate-400 flex justify-center gap-4 hidden" id="login-visit-tracker">
+                <div title="Total Platform Visits"><i class="fas fa-eye"></i> Level B Visits: <span id="global-visit-count">0</span></div>
+            </div>
+        </div>
+
+        <!-- Teacher Login Modal -->
+        <div id="modal-teacher" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+            <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-slate-800"><i class="fas fa-lock text-slate-400 mr-2"></i> Teacher Access</h3>
+                    <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <input type="password" id="teacher-password" placeholder="Enter Password" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500 mb-4" onkeypress="if(event.key === 'Enter') verifyTeacher()">
+                <p id="teacher-error" class="text-red-500 text-sm mb-4 hidden"><i class="fas fa-times-circle"></i> Incorrect password.</p>
+                <button onclick="verifyTeacher()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-3.5 rounded-xl font-bold transition shadow-lg">Unlock Dashboard</button>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="view-student-dash" class="hidden max-w-6xl mx-auto fade-in pb-12">
+            <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <!-- Updated Greeting to use First Name dynamically -->
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-800">Welcome, <span id="dash-greeting-name" class="text-primary">Student</span>! 👋</h2>
+                    <p class="text-slate-500 mt-1 font-medium text-base">Select your target unit and start practicing.</p>
+                </div>
+
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-3 w-full md:w-auto">
+                    <div class="bg-amber-100 text-amber-700 px-3 py-2 rounded-xl font-black text-sm flex items-center gap-2">
+                        <i class="fas fa-book font-bold"></i> Active Unit:
+                    </div>
+                    <select id="dash-unit-select" onchange="changeUnitFromDropdown(this.value)" class="bg-slate-50 border border-slate-300 text-slate-800 font-extrabold text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary flex-1 md:flex-none cursor-pointer">
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div class="text-3xl text-amber-500 mb-1"><i class="fas fa-bolt"></i></div>
+                    <div class="text-2xl font-black text-slate-800" id="dash-xp">0</div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">Total XP</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div class="text-3xl text-green-500 mb-1"><i class="fas fa-check-circle"></i></div>
+                    <div class="text-2xl font-black text-slate-800" id="dash-mastered">0 / 20</div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">Unit Words</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div class="text-3xl text-primary mb-1"><i class="fas fa-layer-group"></i></div>
+                    <div class="text-2xl font-black text-slate-800" id="dash-current-unit-badge">Unit 1</div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">Target Unit</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div class="text-3xl text-purple-500 mb-1"><i class="fas fa-trophy"></i></div>
+                    <div class="text-2xl font-black text-slate-800" id="dash-games-won">0</div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wide mt-1">Games Won</div>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-black text-slate-800 mb-6 border-b-2 border-slate-200 pb-2 inline-block">Choose Activity</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Activity Cards -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg transition-all transform hover:-translate-y-1">
+                    <div class="h-32 bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
+                        <i class="fas fa-book-reader text-6xl text-emerald-500 drop-shadow-sm"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h4 class="font-bold text-xl mb-2 text-slate-800">1. Study Deeply</h4>
+                        <p class="text-sm text-slate-500 mb-6 flex-1">Read detailed definitions, sentences, and explore local cultural connections.</p>
+                        <button onclick="startActivity('study-deeply')" class="w-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 font-bold py-3.5 rounded-xl transition-colors shadow-sm">
+                            Read & Explore
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg transition-all transform hover:-translate-y-1">
+                    <div class="h-32 bg-gradient-to-br from-sky-100 to-blue-100 flex items-center justify-center">
+                        <i class="fas fa-clone text-6xl text-sky-500 drop-shadow-sm"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h4 class="font-bold text-xl mb-2 text-slate-800">2. Flashcards</h4>
+                        <p class="text-sm text-slate-500 mb-6 flex-1">Quickly memorize definitions, synonyms, and antonyms with 3D flipping cards.</p>
+                        <button onclick="startActivity('flashcards')" class="w-full bg-sky-50 text-sky-700 hover:bg-primary hover:text-white border border-sky-200 font-bold py-3.5 rounded-xl transition-colors shadow-sm">
+                            Flip Cards
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg transition-all transform hover:-translate-y-1 relative">
+                    <div class="absolute top-3 right-3 bg-white/60 text-purple-700 text-xs font-bold px-2 py-1 rounded shadow-sm">3 Games</div>
+                    <div class="h-32 bg-gradient-to-br from-purple-100 to-fuchsia-100 flex items-center justify-center">
+                        <i class="fas fa-gamepad text-6xl text-purple-500 drop-shadow-sm"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h4 class="font-bold text-xl mb-2 text-slate-800">3. Play Games</h4>
+                        <p class="text-sm text-slate-500 mb-6 flex-1">Challenge yourself with Memory Match, Word Search, and Speed MCQ!</p>
+                        <button onclick="startActivity('games-hub')" class="w-full bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white border border-purple-200 font-bold py-3.5 rounded-xl transition-colors shadow-sm">
+                            Enter Arcade
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg transition-all transform hover:-translate-y-1 relative">
+                    <div class="absolute top-3 right-3 bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded shadow-sm flex items-center gap-1">
+                        <i class="fas fa-clipboard-check"></i> Graded
+                    </div>
+                    <div class="h-32 bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center">
+                        <i class="fas fa-tasks text-6xl text-amber-500 drop-shadow-sm"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h4 class="font-bold text-xl mb-2 text-slate-800">4. Homework Quiz</h4>
+                        <p class="text-sm text-slate-500 mb-6 flex-1">Test your mastery! Results are tracked. Words shuffle automatically.</p>
+                        <button onclick="startActivity('quiz')" class="w-full bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 font-bold py-3.5 rounded-xl transition-colors shadow-sm">
+                            Start Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="view-teacher-dash" class="hidden max-w-6xl mx-auto fade-in pb-12">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-black text-slate-800 flex items-center gap-3">
+                        <i class="fas fa-chalkboard-teacher text-slate-400"></i> Teacher Control Dashboard
+                    </h2>
+                    <p class="text-slate-500 mt-1 font-medium">Level B (Units 1-5) | Local Access Control & Tracking</p>
+                </div>
+                <button onclick="logout()" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-xl text-sm font-bold transition">Logout</button>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 mb-10">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-key text-amber-500"></i> Unit Access Control
+                        </h3>
+                        <p class="text-slate-500 text-sm mt-0.5">Toggle unit visibility for students across this browser.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setAllUnitsAccess(true)" class="bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-4 py-2 rounded-xl text-xs font-bold transition">
+                            <i class="fas fa-unlock mr-1"></i> Unlock All
+                        </button>
+                        <button onclick="setAllUnitsAccess(false)" class="bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition">
+                            <i class="fas fa-lock mr-1"></i> Lock All Except U1
+                        </button>
+                    </div>
+                </div>
+                <div id="teacher-unit-toggles" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"></div>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 mb-10">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-file-excel text-green-600"></i> Google Sheets / CSV Tracker
+                    </h3>
+                    <button onclick="exportQuizData()" class="bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 px-4 py-2 rounded-xl text-sm font-bold transition shadow-sm">
+                        <i class="fas fa-download mr-1"></i> Export Quiz Data
+                    </button>
+                </div>
+                <p class="text-slate-500 text-sm">Download the latest homework quiz scores to open them directly in Google Sheets or Excel.</p>
+            </div>
+            
+             <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-chart-bar text-primary"></i> Local Progress Logs
+                    </h3>
+                    <button onclick="clearLogs()" class="text-xs text-red-500 hover:text-red-700"><i class="fas fa-trash"></i> Clear Logs</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold text-xs">
+                            <tr>
+                                <th class="px-4 py-3 border-b">Date/Time</th>
+                                <th class="px-4 py-3 border-b">Student</th>
+                                <th class="px-4 py-3 border-b">Unit</th>
+                                <th class="px-4 py-3 border-b">Activity</th>
+                                <th class="px-4 py-3 border-b">Score / XP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="progress-log-table" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            <!-- Logs will be populated here -->
+                        </tbody>
+                    </table>
+                    <div id="empty-logs-msg" class="text-center py-8 text-slate-400 text-sm hidden">No activity logged yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Deeply View -->
+        <div id="view-study-deeply" class="hidden max-w-5xl mx-auto fade-in pb-12">
+            <div class="mb-6 flex justify-between items-center">
+                <div class="text-lg md:text-2xl font-black tracking-widest text-slate-800 uppercase flex items-center gap-2">
+                    <i class="fas fa-book-reader text-emerald-500"></i> Study Deeply (<span id="study-active-unit-text" class="text-primary">Unit 1</span>)
+                </div>
+            </div>
+            
+            <p class="text-slate-500 text-center mb-8 font-medium text-lg">Take your time to read and understand the nuances and connections of each word. (Order locked 1-20)</p>
+            <div id="study-list-container" class="space-y-6"></div>
+        </div>
+
+        <!-- Flashcards View -->
+        <div id="view-flashcards" class="hidden max-w-4xl mx-auto mt-2 fade-in flex flex-col h-[calc(100vh-160px)] min-h-[500px]">
+            <div class="flex justify-between items-center mb-6 px-4">
+                <div class="text-lg font-black tracking-widest text-slate-800 uppercase flex items-center gap-2">
+                    <i class="fas fa-clone text-sky-500"></i> Flashcards (<span id="fc-unit-text" class="text-primary">Unit 1</span>)
+                </div>
+                <div class="font-bold text-primary bg-sky-50 px-4 py-1.5 rounded-lg border border-sky-100 shadow-sm text-lg" id="fc-counter">1 / 20</div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center perspective-1000 w-full px-4 mb-8">
+                <div id="flashcard-inner" class="relative w-full max-w-2xl h-full min-h-[380px] cursor-pointer transform-style-3d transition-transform-700 shadow-2xl rounded-[2rem]" onclick="toggleFlashcard()">
+                    <div class="absolute inset-0 bg-white rounded-[2rem] border-2 border-slate-100 backface-hidden flex flex-col items-center justify-center p-8 text-center">
+                        <div class="absolute top-6 right-6 text-slate-300 bg-slate-50 px-3 py-1 rounded-full text-sm font-medium border border-slate-100"><i class="fas fa-undo"></i> Tap to flip</div>
+                        <h2 id="fc-word" class="text-5xl md:text-7xl font-black text-slate-800 mb-6 capitalize drop-shadow-sm">word</h2>
+                        <div class="flex gap-4">
+                            <button onclick="event.stopPropagation(); playAudio(document.getElementById('fc-word').innerText)" class="bg-sky-50 border border-sky-100 hover:bg-sky-100 text-primary w-16 h-16 rounded-full flex items-center justify-center transition shadow-sm" title="Listen">
+                                <i class="fas fa-volume-up text-2xl"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="absolute inset-0 bg-slate-800 rounded-[2rem] border-2 border-slate-700 backface-hidden rotate-y-180 flex flex-col p-8 md:p-10 overflow-y-auto text-white">
+                        <div class="flex justify-between items-start mb-6 border-b border-slate-600 pb-4">
+                            <div>
+                                <h2 id="fc-word-back" class="text-4xl font-black text-sky-400 capitalize mb-1">word</h2>
+                                <span id="fc-pos" class="italic text-slate-400 text-lg font-serif">part of speech</span>
+                            </div>
+                            <div class="text-slate-400 bg-slate-700 px-3 py-1 rounded-full text-sm font-medium"><i class="fas fa-undo"></i> Tap to return</div>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-2">Definition</h3>
+                                <p id="fc-def" class="text-2xl md:text-3xl font-medium leading-relaxed text-slate-100">...</p>
+                            </div>
+                            
+                            <div class="bg-slate-700/50 p-6 rounded-2xl border border-slate-600">
+                                <h3 class="text-sm font-black text-sky-300 uppercase tracking-widest mb-2 flex items-center gap-2"><i class="fas fa-quote-left"></i> Example Context</h3>
+                                <p id="fc-context" class="text-xl md:text-2xl italic text-slate-200">"..."</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Synonyms</h3>
+                                    <p id="fc-synonyms" class="text-green-400 font-semibold text-lg md:text-xl">...</p>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Antonyms</h3>
+                                    <p id="fc-antonyms" class="text-rose-400 font-semibold text-lg md:text-xl">...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center items-center gap-6 pb-6">
+                <button onclick="prevFlashcard()" class="w-16 h-16 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center hover:bg-slate-50 text-slate-600 shadow-md transition transform hover:scale-105">
+                    <i class="fas fa-chevron-left text-2xl"></i>
+                </button>
+                <div class="text-slate-400 text-sm mx-2 font-medium">Navigate</div>
+                <button onclick="nextFlashcard()" class="w-16 h-16 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center hover:bg-slate-50 text-slate-600 shadow-md transition transform hover:scale-105">
+                    <i class="fas fa-chevron-right text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Games Hub View -->
+        <div id="view-games-hub" class="hidden max-w-5xl mx-auto fade-in pb-12">
+            <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-800"><i class="fas fa-gamepad text-purple-500 mr-2"></i> Games Arcade</h2>
+                </div>
+                <span class="bg-purple-100 text-purple-800 font-extrabold px-4 py-1.5 rounded-full text-sm shadow-sm" id="arcade-unit-badge">Unit 1</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center hover:shadow-xl transition cursor-pointer group" onclick="initMatchingGame()">
+                    <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-puzzle-piece text-4xl text-indigo-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 mb-2">Memory Match</h3>
+                    <p class="text-slate-500 mb-6 text-base">Match pairs of words and definitions. Tests memory and quick recognition.</p>
+                    <button class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-8 rounded-xl w-full transition shadow-md">Play Match</button>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center hover:shadow-xl transition cursor-pointer group" onclick="openWordSearchSectionModal()">
+                    <div class="w-24 h-24 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform relative">
+                        <i class="fas fa-border-all text-4xl text-pink-500"></i>
+                        <span class="absolute -top-2 -right-2 bg-pink-500 text-white text-[10px] font-black px-2 py-1 rounded-full shadow-md">10 WORDS</span>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 mb-2">Word Search</h3>
+                    <p class="text-slate-500 mb-6 text-base">Find the hidden vocabulary words in the grid. Select sections to fit your screen.</p>
+                    <button class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-xl w-full transition shadow-md">Find Words</button>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center hover:shadow-xl transition cursor-pointer group" onclick="initMCQGame()">
+                    <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-stopwatch text-4xl text-orange-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 mb-2">Speed MCQ</h3>
+                    <p class="text-slate-500 mb-6 text-base">Read the definition and quickly select the correct word from four options.</p>
+                    <button class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-xl w-full transition shadow-md">Fast Play</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Search Section Modal -->
+        <div id="modal-ws-section" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl max-w-md w-full text-center fade-in border border-slate-100">
+                <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl font-black">
+                    <i class="fas fa-th"></i>
+                </div>
+                <h3 class="text-2xl font-black text-slate-800 mb-2">Select Word Section</h3>
+                <p class="text-slate-500 text-base mb-6 font-medium">Play with 10 words at a time for optimal visibility:</p>
+                
+                <div class="space-y-3">
+                    <button onclick="startWordSearchSection(1)" class="w-full bg-slate-50 hover:bg-pink-50 border-2 border-slate-200 hover:border-pink-400 p-4 rounded-2xl text-left transition flex justify-between items-center group">
+                        <div>
+                            <div class="font-extrabold text-slate-800 group-hover:text-pink-600 text-lg">Section 1: Words 1 – 10</div>
+                            <div class="text-sm text-slate-400 mt-0.5" id="ws-sec1-preview">Loading...</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-300 group-hover:text-pink-500 text-xl"></i>
+                    </button>
+
+                    <button onclick="startWordSearchSection(2)" class="w-full bg-slate-50 hover:bg-pink-50 border-2 border-slate-200 hover:border-pink-400 p-4 rounded-2xl text-left transition flex justify-between items-center group">
+                        <div>
+                            <div class="font-extrabold text-slate-800 group-hover:text-pink-600 text-lg">Section 2: Words 11 – 20</div>
+                            <div class="text-sm text-slate-400 mt-0.5" id="ws-sec2-preview">Loading...</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-300 group-hover:text-pink-500 text-xl"></i>
+                    </button>
+                </div>
+
+                <button onclick="closeWordSearchSectionModal()" class="mt-6 text-slate-400 hover:text-slate-600 text-base font-bold">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Matching Game View -->
+        <div id="view-game-matching" class="hidden max-w-5xl mx-auto mt-4 fade-in pb-10">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="text-center md:text-left flex-1">
+                    <h2 class="text-xl md:text-2xl font-black text-slate-800">Memory Match</h2>
+                    <p class="text-sm font-bold text-indigo-600 uppercase tracking-widest bg-indigo-50 inline-block px-3 py-1.5 rounded mt-1">Match Word with Definition</p>
+                </div>
+                <div class="text-lg font-bold text-slate-500">Pairs: <span id="match-score">0 / 8</span></div>
+            </div>
+            <!-- Grid container for matching cards -->
+            <div id="match-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3 md:gap-4 max-w-4xl mx-auto"></div>
+        </div>
+
+        <!-- Word Search Game View -->
+        <div id="view-game-wordsearch" class="hidden max-w-5xl mx-auto mt-2 fade-in pb-6">
+             <div class="w-full flex justify-between items-center mb-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center gap-4">
+                     <h2 class="text-xl md:text-2xl font-black text-slate-800"><i class="fas fa-border-all text-pink-500 mr-2"></i> Word Search</h2>
+                     <span class="bg-pink-100 text-pink-700 font-black text-sm px-3 py-1.5 rounded-lg uppercase tracking-wider" id="ws-section-badge">Section 1 (Words 1-10)</span>
+                </div>
+                <button onclick="openWordSearchSectionModal()" class="text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg transition flex items-center gap-1">
+                    <i class="fas fa-exchange-alt"></i> Switch Section
+                </button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="flex-1 bg-white p-2 sm:p-6 rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center justify-center select-none">
+                    <div id="ws-grid" class="grid gap-1 bg-slate-100 p-2 rounded-2xl border border-slate-200 w-full max-w-[500px] aspect-square mx-auto"></div>
+                </div>
+                
+                <div class="w-full lg:w-64 bg-white p-4 sm:p-6 rounded-3xl shadow-xl border border-slate-200 flex flex-col h-full lg:max-h-[500px]">
+                     <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+                        <h4 class="text-base font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><i class="fas fa-list text-pink-500"></i> Find These</h4>
+                        <span class="bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded text-sm"><span id="ws-found-count">0</span>/10</span>
+                    </div>
+                    <div id="ws-word-list" class="flex flex-col gap-3 overflow-y-auto pr-2 flex-1 text-base font-bold uppercase text-slate-600">
+                        <!-- Words injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MCQ Game View -->
+        <div id="view-game-mcq" class="hidden max-w-4xl mx-auto mt-4 fade-in pb-10">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Speed MCQ</h2>
+                    <p class="text-sm font-bold text-orange-600 uppercase tracking-widest bg-orange-50 inline-block px-3 py-1.5 rounded mt-1">Select the matching word</p>
+                </div>
+                <div class="font-bold text-orange-600 bg-orange-100 px-4 py-1.5 rounded-lg border border-orange-200 shadow-sm text-lg" id="mcq-counter">1 / 10</div>
+            </div>
+
+            <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200 text-center">
+                <h2 class="text-base font-black text-slate-400 uppercase tracking-widest mb-4">Definition:</h2>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 mb-10 shadow-inner min-h-[160px] flex items-center justify-center">
+                    <p id="mcq-prompt" class="text-2xl md:text-3xl font-medium text-slate-800 leading-relaxed"></p>
+                </div>
+                <div id="mcq-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- Homework Quiz View -->
+        <div id="view-quiz" class="hidden max-w-4xl mx-auto mt-6 fade-in pb-12">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <div class="text-2xl font-black text-slate-800">Homework Quiz</div>
+                    <p class="text-sm font-bold text-amber-600 uppercase tracking-widest bg-amber-50 inline-block px-3 py-1.5 rounded mt-1">Graded Assessment</p>
+                </div>
+                <div class="font-black text-amber-600 bg-amber-100 px-4 py-1.5 rounded-lg border border-amber-200 shadow-sm text-lg" id="quiz-counter">Question 1 / 10</div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden relative">
+                <div class="h-3 w-full bg-slate-100 absolute top-0 left-0">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-green-400 to-green-500 transition-all duration-500 shadow-sm" style="width: 0%"></div>
+                </div>
+
+                <div class="p-8 md:p-12 mt-4">
+                    <div class="text-center mb-6">
+                        <p class="text-slate-500 font-medium text-base tracking-wide uppercase" id="quiz-instruction">Select the word that matches the definition:</p>
+                    </div>
+                    
+                    <div class="text-2xl md:text-3xl leading-relaxed text-slate-700 mb-8 font-medium text-center bg-slate-50 p-8 md:p-10 rounded-2xl border border-slate-100 shadow-inner min-h-[160px] flex items-center justify-center" id="quiz-question"></div>
+
+                    <div id="quiz-options-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"></div>
+
+                    <div id="quiz-feedback-area" class="h-16 flex justify-center items-center mb-4"></div>
+                    
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-5 rounded-xl transition shadow-md text-lg">Next Question <i class="fas fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="view-results" class="hidden max-w-2xl mx-auto mt-12 fade-in pb-12">
+            <div class="bg-white rounded-[2rem] p-10 md:p-12 shadow-2xl border border-slate-200 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-amber-200 to-yellow-400 rounded-full opacity-20 blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-tr from-green-200 to-emerald-400 rounded-full opacity-20 blur-2xl"></div>
+                
+                <div class="w-24 h-24 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center mx-auto mb-6 text-white text-5xl shadow-lg border-4 border-white relative z-10" id="results-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                
+                <h2 class="text-4xl font-black text-slate-800 mb-2 relative z-10" id="results-title">Great Job!</h2>
+                <p class="text-slate-500 font-medium mb-8 text-lg relative z-10" id="results-message">Activity completed successfully.</p>
+                
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 shadow-inner mb-8 flex justify-center gap-8 relative z-10">
+                    <div class="text-center">
+                        <div class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Score</div>
+                        <div class="text-3xl font-black text-slate-800" id="results-score">100%</div>
+                    </div>
+                    <div class="w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">XP Earned</div>
+                        <div class="text-3xl font-black text-amber-500" id="results-xp">+50</div>
+                    </div>
+                </div>
+
+                <button onclick="finishActivity()" class="bg-primary hover:bg-sky-600 text-white font-bold py-4 px-10 rounded-xl transition shadow-lg w-full sm:w-auto relative z-10 text-lg">
+                    Back to Dashboard <i class="fas fa-check-circle ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Data populated for Sadlier Level B Units 1-5 (20 words each)
+        const vocabData = {
+            1: [
+                { word: "adjacent", pos: "adj.", def: "near, next to, adjoining.", context: "Boston and its adjacent suburbs were flooded.", synonyms: "alongside, nearby, neighboring", antonyms: "faraway, distant, remote" },
+                { word: "alight", pos: "v., adj.", def: "(v.) to get down from, step down from; (adj.) lighted up.", context: "The passengers alight from the train. The sky was alight.", synonyms: "(v.) dismount, descend; (adj.) lit", antonyms: "(v.) mount, ascend, board" },
+                { word: "barren", pos: "adj.", def: "not productive, bare.", context: "In contrast to the rich land, the desert is barren.", synonyms: "unproductive, sterile, desolate", antonyms: "fertile, productive, fruitful" },
+                { word: "disrupt", pos: "v.", def: "to break up, disturb.", context: "Even the loud demonstration did not disrupt the meeting.", synonyms: "upset, displace, disorder", antonyms: "organize, arrange" },
+                { word: "dynasty", pos: "n.", def: "a powerful family or group of rulers that maintains its position or power for some time.", context: "The Han dynasty of China was in power for about 400 years.", synonyms: "ruling house, regime", antonyms: "democracy" },
+                { word: "foretaste", pos: "n.", def: "an advance indication, sample, or warning.", context: "The eye-opening first scene gave the audience a foretaste of what was to come.", synonyms: "preview, anticipation", antonyms: "afterthought" },
+                { word: "germinate", pos: "v.", def: "to begin to grow, come into being.", context: "After he interrogated the suspect, suspicion began to germinate in the inspector's mind.", synonyms: "sprout, shoot up, grow", antonyms: "wither, die, stagnate" },
+                { word: "humdrum", pos: "adj.", def: "ordinary, dull, routine, without variation.", context: "All household tasks are of a humdrum nature.", synonyms: "monotonous, uneventful, prosaic", antonyms: "lively, exciting, thrilling" },
+                { word: "hurtle", pos: "v.", def: "to rush violently, dash headlong; to fling or dash forcefully.", context: "After separating from its booster rocket, the capsule began to hurtle through space.", synonyms: "speed, fly, race, catapult", antonyms: "crawl, creep" },
+                { word: "insinuate", pos: "v.", def: "to suggest or hint slyly; to edge into something indirectly.", context: "The attorney attempted to insinuate that the witness's testimony was false.", synonyms: "imply, intimate", antonyms: "barge in, broadcast" },
+                { word: "interminable", pos: "adj.", def: "endless, so long as to seem endless.", context: "We had an interminable wait in the hot, crowded train station.", synonyms: "never-ending, ceaseless", antonyms: "brief, short, fleeting" },
+                { word: "interrogate", pos: "v.", def: "to ask questions, examine by questioning.", context: "Two detectives helped the young, inexperienced officer to interrogate the suspect.", synonyms: "question, query", antonyms: "answer" },
+                { word: "recompense", pos: "v., n.", def: "(v.) to pay back; to give a reward; (n.) a payment for loss, service, or injury.", context: "My grandparents were happy to recompense the little girl who found their lost puppy.", synonyms: "(v.) repay; (n.) compensation", antonyms: "penalize, take" },
+                { word: "renovate", pos: "v.", def: "to repair, restore to good condition, make new again.", context: "The young couple brought in an architect and a contractor to help them renovate the old house.", synonyms: "repair, fix up, recondition", antonyms: "destroy, ruin" },
+                { word: "résumé", pos: "n.", def: "a brief summary; a short written account of one's education, working experience, or qualifications for a job.", context: "The job applicant gave a copy of her résumé to the person in charge of the employment agency.", synonyms: "synopsis, job history", antonyms: "expansion" },
+                { word: "sullen", pos: "adj.", def: "silent or brooding because of ill humor, anger, or resentment; slow moving, sluggish.", context: "The sullen student sat down in the back of the classroom.", synonyms: "grumpy, surly, peevish", antonyms: "cheerful, blithe, sociable" },
+                { word: "trickle", pos: "v., n.", def: "(v.) to flow or fall by drops or in a small stream; (n.) a small, irregular quantity of anything.", context: "The water began to trickle from the rusty old pipe.", synonyms: "(v.) dribble, drizzle, drip", antonyms: "(v.) gush, pour, flood" },
+                { word: "trivial", pos: "adj.", def: "not important, minor; ordinary, commonplace.", context: "The general left all trivial details to subordinate officers.", synonyms: "insignificant, petty, trifling", antonyms: "important, weighty, momentous" },
+                { word: "truce", pos: "n.", def: "a pause in fighting, temporary peace.", context: "After tense negotiations, the warring nations reluctantly agreed to a five-day truce.", synonyms: "cease-fire, armistice", antonyms: "war, warfare, fighting" },
+                { word: "vicious", pos: "adj.", def: "evil, bad; spiteful; having bad habits or an ugly disposition; painfully severe or extreme.", context: "The vicious rumor was damaging to their budding friendship.", synonyms: "wicked, malicious, savage", antonyms: "good, kind, kindly, mild" }
+            ],
+            2: [
+                { word: "available", pos: "adj.", def: "ready for use, at hand.", context: "Bean sprouts and bean curd are available in the Asian market.", synonyms: "obtainable, on hand", antonyms: "unobtainable, not to be had" },
+                { word: "cater", pos: "v.", def: "to satisfy the needs of, try to make things easy and pleasant.", context: "Our grandmother cared for the twins all summer, but she refused to cater to their every whim.", synonyms: "pamper, indulge", antonyms: "frustrate, deny" },
+                { word: "customary", pos: "adj.", def: "usual, expected, routine.", context: "The customary tip in a restaurant is 15 to 20 percent.", synonyms: "regular, normal, traditional", antonyms: "unusual, untraditional" },
+                { word: "dissuade", pos: "v.", def: "to persuade not to do something.", context: "Despite offering big raises and bonuses, the boss was unable to dissuade workers from quitting.", synonyms: "discourage, talk out of", antonyms: "persuade, talk into" },
+                { word: "entrepreneur", pos: "n.", def: "a person who starts up and takes on the risk of a business.", context: "In the first year of business, an entrepreneur often assumes losses for the sake of future profits.", synonyms: "businessperson, impresario", antonyms: "employee" },
+                { word: "firebrand", pos: "n.", def: "a piece of burning wood; a troublemaker; an extremely energetic or emotional person.", context: "The energetic young activist was a firebrand who stirred up the crowd.", synonyms: "hothead, agitator, rabble-rouser", antonyms: "peacemaker, pacifier, conciliator" },
+                { word: "hazard", pos: "n., v.", def: "(n.) risk, peril; (v.) to expose to danger or harm; to gamble.", context: "Snow and ice create a severe driving hazard.", synonyms: "(n.) danger; (v.) venture, risk", antonyms: "safety, security" },
+                { word: "hinder", pos: "v.", def: "to delay; to stop or prevent from happening.", context: "Heavy traffic will hinder our arrival on time.", synonyms: "interrupt, impede, block, thwart", antonyms: "encourage, assist, help, further" },
+                { word: "homicide", pos: "n.", def: "the killing of one person by another.", context: "The police department established a special unit to investigate the homicide.", synonyms: "manslaughter, murder", antonyms: "birth" },
+                { word: "indifference", pos: "n.", def: "a lack of interest or concern.", context: "The judge was troubled by the suspect's indifference to the crime.", synonyms: "apathy, unconcern", antonyms: "interest, concern, enthusiasm" },
+                { word: "indignant", pos: "adj.", def: "filled with resentment or anger over something unreasonable, unjust, or mean.", context: "The shoppers were indignant when the store refused to refund their money.", synonyms: "offended, resentful, outraged", antonyms: "pleased, delighted, overjoyed" },
+                { word: "indispensable", pos: "adj.", def: "absolutely necessary, not to be neglected.", context: "Food, water, and shelter are indispensable to human survival.", synonyms: "essential, crucial, vital", antonyms: "unnecessary, nonessential" },
+                { word: "lubricate", pos: "v.", def: "to apply oil or grease; to make smooth, slippery, or easier to use.", context: "You should lubricate the chain on your bicycle regularly.", synonyms: "oil, grease", antonyms: "dry out" },
+                { word: "mutual", pos: "adj.", def: "shared, felt, or shown equally by two or more.", context: "The two friends expressed a mutual respect for each other's talents.", synonyms: "two-sided, joint, shared, reciprocal", antonyms: "one-sided, unilateral" },
+                { word: "pelt", pos: "v.", def: "to strike repeatedly with small hard objects; to throw things at.", context: "The children began to pelt each other with snowballs.", synonyms: "bombard, shower, pepper", antonyms: "spare" },
+                { word: "plague", pos: "n., v.", def: "(n.) an easily spread disease causing a large number of deaths; (v.) to annoy or bother.", context: "Millions of people died when the bubonic plague swept across Europe.", synonyms: "(n.) epidemic, pestilence; (v.) pester, vex", antonyms: "(n.) boon, blessing" },
+                { word: "poised", pos: "adj.", def: "balanced, suspended; calm, controlled; ready for action.", context: "The diver stood poised on the edge of the high platform.", synonyms: "collected, self-confident, ready", antonyms: "nervous, flustered, unstable" },
+                { word: "regime", pos: "n.", def: "a government in power; a form or system of rule or management; a period of rule.", context: "The new regime introduced several major political reforms.", synonyms: "administration, rule, government", antonyms: "anarchy, chaos" },
+                { word: "transparent", pos: "adj.", def: "allowing light to pass through; easily seen through or understood.", context: "The window was so clean and transparent that it seemed to disappear.", synonyms: "clear, translucent, obvious", antonyms: "opaque, unclear, smoky" },
+                { word: "unscathed", pos: "adj.", def: "wholly unharmed, not injured.", context: "Remarkably, the passengers emerged from the car accident unscathed.", synonyms: "unhurt, sound, intact", antonyms: "injured, damaged, harmed" }
+            ],
+            3: [
+                { word: "animated", pos: "adj.", def: "full of life, lively, alive; moved to action.", context: "The speaker gave an animated presentation that captured everyone's attention.", synonyms: "energetic, vigorous, spirited", antonyms: "lifeless, dull, spiritless" },
+                { word: "brood", pos: "n., v.", def: "(n.) a family of young animals, especially birds; (v.) to think deeply in a worried, unhappy way.", context: "The mother hen hovered protectively over her brood.", synonyms: "(v.) ponder, meditate, worry, agonize", antonyms: "ignore, forget" },
+                { word: "constituent", pos: "n., adj.", def: "(n.) an essential part; a voter who elects a representative.", context: "In an atom, protons and neutrons are essential constituents.", synonyms: "element, component, voter", antonyms: "whole" },
+                { word: "culminate", pos: "v.", def: "to reach a high point of development; to end, climax.", context: "Years of hard practice will culminate in the championship game.", synonyms: "conclude, terminate, climax", antonyms: "begin, initiate, commence" },
+                { word: "downright", pos: "adv., adj.", def: "(adv.) thoroughly; (adj.) absolute, complete; frank, blunt.", context: "The rumor turned out to be a downright lie.", synonyms: "(adj.) total, out-and-out, absolute", antonyms: "partial, incomplete" },
+                { word: "drone", pos: "n., v.", def: "(n.) a loafer, idler; a buzzing sound; a remote-control device; (v.) to make a buzzing sound.", context: "The steady drone of the engine lulled the baby to sleep.", synonyms: "(n.) bum, hum, buzz; (v.) murmur", antonyms: "(n.) hard worker" },
+                { word: "goad", pos: "v., n.", def: "(v.) to drive or urge on; (n.) something used to drive or urge on.", context: "Her ambition served to goad her toward achieving her dreams.", synonyms: "(v.) prod, spur, incite", antonyms: "(v.) curb, check, restrain" },
+                { word: "hanker", pos: "v.", def: "to long (for), to desire.", context: "On cold winter days, I hanker for a bowl of hot soup.", synonyms: "yearn, pine, long", antonyms: "dislike, abhor" },
+                { word: "indulge", pos: "v.", def: "to give in to a wish or desire, give oneself up to.", context: "On special occasions, we like to indulge in a rich chocolate dessert.", synonyms: "pamper, coddle, gratify", antonyms: "deny, refuse, abstain" },
+                { word: "literate", pos: "adj.", def: "able to read and write; showing education or culture.", context: "The primary goal of the school is to ensure every student becomes literate.", synonyms: "educated, lettered", antonyms: "uneducated, illiterate" },
+                { word: "loom", pos: "v., n.", def: "(v.) to come into view; to appear in a large, threatening form; (n.) a machine for weaving.", context: "Dark clouds began to loom over the mountains before the storm.", synonyms: "(v.) emerge, tower, threaten", antonyms: "vanish, disappear" },
+                { word: "luster", pos: "n.", def: "the quality of giving off light, brightness, glitter, brilliance.", context: "Polishing the silver restored its original shine and luster.", synonyms: "gloss, sheen, shine", antonyms: "tarnish, dullness" },
+                { word: "miscellaneous", pos: "adj.", def: "mixed, of different kinds.", context: "The drawer was filled with miscellaneous items like buttons, rubber bands, and paper clips.", synonyms: "varied, assorted, motley", antonyms: "identical, uniform, homogeneous" },
+                { word: "oration", pos: "n.", def: "a formal speech given on a special occasion.", context: "The valedictorian delivered an inspiring oration at graduation.", synonyms: "address, speech, lecture", antonyms: "monologue, whisper" },
+                { word: "peevish", pos: "adj.", def: "cross, complaining, irritable; contrary.", context: "The tired child became peevish and began to cry over little things.", synonyms: "crabby, testy, stubborn", antonyms: "agreeable, pleasant, amiable" },
+                { word: "seethe", pos: "v.", def: "to boil or foam; to be excited or disturbed.", context: "The angry customer was left to seethe while waiting in line.", synonyms: "stew, simmer, boil, rage", antonyms: "calm, soothe" },
+                { word: "singe", pos: "v., n.", def: "(v.) to burn slightly; (n.) a burn at the ends or edges.", context: "Be careful not to singe your sleeves near the campfire flames.", synonyms: "(v.) scorch, char, sear", antonyms: "(v.) incinerate" },
+                { word: "unique", pos: "adj.", def: "one of a kind; unequaled; unusual; found only in a given class, place, or situation.", context: "Each snowflake has a unique design that is unlike any other.", synonyms: "matchless, distinctive, singular", antonyms: "ordinary, commonplace, run-of-the-mill" },
+                { word: "upright", pos: "adj., adv.", def: "(adj.) vertical, straight; good, honest; (adv.) in a vertical position.", context: "The statue stood upright in the middle of the courtyard.", synonyms: "(adj.) perpendicular, virtuous, honest", antonyms: "(adj.) prone, dishonest, corrupt" },
+                { word: "verify", pos: "v.", def: "to establish the truth or accuracy of, confirm.", context: "Please verify the information on the form before submitting it.", synonyms: "prove, validate, substantiate", antonyms: "disprove, refute, falsify" }
+            ],
+            4: [
+                { word: "alliance", pos: "n.", def: "a joining together for some common purpose.", context: "The two countries formed a military alliance to protect their borders.", synonyms: "pact, league, coalition", antonyms: "rift, split, division" },
+                { word: "bewilder", pos: "v.", def: "to puzzle completely, confuse.", context: "The complex instructions serve to bewilder anyone trying to assemble the toy.", synonyms: "baffle, perplex, confound", antonyms: "clarify, enlighten, explain" },
+                { word: "buffoon", pos: "n.", def: "a clown; a coarse, stupid person.", context: "His silly antics made him look like a buffoon in front of the class.", synonyms: "jester, fool, dunce", antonyms: "serious person" },
+                { word: "controversial", pos: "adj.", def: "arousing argument, dispute, or disagreement.", context: "The new law remains a highly controversial issue among voters.", synonyms: "arguable, debatable, contentious", antonyms: "indisputable, settled, agreeable" },
+                { word: "dishearten", pos: "v.", def: "to discourage.", context: "Do not let a single failure dishearten you from pursuing your goal.", synonyms: "dismay, deject, demoralize", antonyms: "encourage, hearten, inspire" },
+                { word: "fruitless", pos: "adj.", def: "not producing the desired results, unsuccessful.", context: "Their search for the missing keys was fruitless and frustrating.", synonyms: "useless, vain, unproductive", antonyms: "productive, effective, successful" },
+                { word: "hostile", pos: "adj.", def: "unfriendly; unfavorable; warlike, aggressive.", context: "The army faced a hostile force as they crossed the border.", synonyms: "antagonistic, unfriendly", antonyms: "friendly, cordial, welcoming" },
+                { word: "inflammable", pos: "adj.", def: "easily set on fire; easily angered or excited.", context: "Gasoline is an inflammable liquid that requires careful handling.", synonyms: "combustible, flammable, excitable", antonyms: "fireproof, nonflammable" },
+                { word: "inflict", pos: "v.", def: "to give or cause something unpleasant, impose.", context: "A harsh winter can inflict serious damage on fruit crops.", synonyms: "deal out, impose, visit upon", antonyms: "suffer, undergo, sustain" },
+                { word: "malignant", pos: "adj.", def: "deadly, extremely harmful, evil; spiteful, malicious.", context: "The doctor performed surgery to remove the malignant tumor.", synonyms: "lethal, wicked, malevolent", antonyms: "wholesome, beneficial, benign" },
+                { word: "mortify", pos: "v.", def: "to hurt someone's feelings deeply; to cause embarrassment or humiliation.", context: "Forgetting her lines on stage threatened to mortify the young actress.", synonyms: "humiliate, embarrass, abash", antonyms: "encourage, delight" },
+                { word: "orthodox", pos: "adj.", def: "in agreement with established or generally accepted beliefs or ways of doing things.", context: "The physician preferred traditional and orthodox medical treatments.", synonyms: "traditional, standard, customary", antonyms: "unconventional, heretical, unorthodox" },
+                { word: "procure", pos: "v.", def: "to obtain through special effort; to bring about.", context: "The museum was able to procure a rare painting for its collection.", synonyms: "gain, acquire, achieve", antonyms: "lose, forfeit" },
+                { word: "scurry", pos: "v.", def: "to run hastily, scamper, hurry.", context: "We watched the mice scurry across the floor into a small hole.", synonyms: "rush, dash, scramble", antonyms: "trudge, plod, creep, crawl" },
+                { word: "sodden", pos: "adj.", def: "soaked with liquid or moisture; expressionless, dull; spiritless, listless.", context: "After the heavy rain, the football field was a sodden mess.", synonyms: "drenched, waterlogged, saturated", antonyms: "parched, arid, dry" },
+                { word: "spirited", pos: "adj.", def: "full of life or courage; lively.", context: "The team gave a spirited performance during the championship match.", synonyms: "lively, animated, energetic", antonyms: "lifeless, dull, sluggish" },
+                { word: "virtual", pos: "adj.", def: "having a certain effect in fact though not in name; so close as to be equivalent to the real thing.", context: "Online shopping has made virtual stores accessible to millions.", synonyms: "essential, practical, implicit", antonyms: "actual, real" },
+                { word: "void", pos: "adj., n., v.", def: "(adj.) completely empty; having no legal force or effect; (n.) empty space; (v.) to cancel.", context: "The contract was declared null and void.", synonyms: "(adj.) invalid, vacant, bare; (v.) cancel", antonyms: "(adj.) valid, full; (v.) confirm, ratify" },
+                { word: "wayward", pos: "adj.", def: "disobedient, willful; unpredictable, capricious.", context: "The wayward child repeatedly broke the family rules.", synonyms: "rebellious, perverse, headstrong", antonyms: "docile, obedient, manageable" },
+                { word: "wince", pos: "v., n.", def: "(v.) to draw back suddenly, as though in pain or fear; (n.) the act of drawing back in this way.", context: "The patient could not help but wince as the shot was given.", synonyms: "(v.) flinch, shudder, recoil", antonyms: "(v.) face, confront" }
+            ],
+            5: [
+                { word: "anecdote", pos: "n.", def: "a short account of an amusing or interesting incident.", context: "The speaker opened his speech with a humorous anecdote about his childhood.", synonyms: "tale, story, sketch, vignette", antonyms: "official report" },
+                { word: "consolidate", pos: "v.", def: "to combine, unite; to make solid or firm.", context: "The company plans to consolidate its smaller offices into one main building.", synonyms: "strengthen, firm up, merge", antonyms: "scatter, disperse, separate" },
+                { word: "counterfeit", pos: "n., adj., v.", def: "(n.) an imitation designed to deceive; (adj.) fake, bogus; (v.) to make an illegal copy.", context: "The clerk realized the hundred-dollar bill was a counterfeit.", synonyms: "(adj.) false, phony, bogus", antonyms: "(adj.) genuine, real, authentic" },
+                { word: "docile", pos: "adj.", def: "easily taught, led, or managed; obedient.", context: "The gentle horse was docile and easy for beginners to ride.", synonyms: "manageable, taught, obedient", antonyms: "unruly, wayward, rebellious" },
+                { word: "dominate", pos: "v.", def: "to rule over by strength or power, control; to tower over, command towering position.", context: "The tall skyscraper continues to dominate the city skyline.", synonyms: "control, govern, overlook", antonyms: "submit, obey" },
+                { word: "entreat", pos: "v.", def: "to beg, implore, ask earnestly.", context: "The prisoners began to entreat the guard for extra food and water.", synonyms: "plead, beseech, implore", antonyms: "clamor for, demand" },
+                { word: "fallible", pos: "adj.", def: "capable of being mistaken or inaccurate.", context: "All human beings are fallible and make errors from time to time.", synonyms: "imperfect, flawed, errant", antonyms: "foolproof, flawless, infallible" },
+                { word: "fickle", pos: "adj.", def: "liable to change rapidly, erratic; marked by a lack of constancy or steadiness.", context: "The fickle weather changed from sunny to rainy in a matter of minutes.", synonyms: "changeable, faithless, inconstant", antonyms: "constant, steady, reliable" },
+                { word: "fugitive", pos: "n., adj.", def: "(n.) one who flees or runs away; (adj.) fleeting, lasting a very short time; wandering.", context: "The police set up roadblocks to catch the fleeing fugitive.", synonyms: "(n.) runaway, deserter; (adj.) elusive", antonyms: "(adj.) lasting, enduring, permanent" },
+                { word: "grimy", pos: "adj.", def: "very dirty, covered with dirt or soot.", context: "After working in the coal mine all day, his face was grimy.", synonyms: "filthy, sooty, soiled", antonyms: "spotless, squeaky-clean, immaculate" },
+                { word: "iota", pos: "n.", def: "a very small part or quantity.", context: "There was not an iota of truth in the rumors circulating around school.", synonyms: "speck, dab, jot, bit, trace", antonyms: "flood, deluge, avalanche, glut" },
+                { word: "maul", pos: "v., n.", def: "(v.) to beat or knock about, handle roughly; to mangle; (n.) a heavy hammer.", context: "The bear threatened to maul anyone who approached her cubs.", synonyms: "(v.) rough up, manhandle, batter", antonyms: "pamper, coddle" },
+                { word: "potential", pos: "adj., n.", def: "(adj.) possible, able to happen; (n.) something that can develop or become a reality.", context: "The young athlete shows great potential for becoming a champion.", synonyms: "(adj.) possible; (n.) capability, capacity", antonyms: "(adj.) actual, real, impossible" },
+                { word: "radiant", pos: "adj.", def: "shining, bright; giving forth light or energy.", context: "The bride looked radiant as she walked down the aisle.", synonyms: "glowing, brilliant, dazzling", antonyms: "dull, tarnished, dark" },
+                { word: "rural", pos: "adj.", def: "relating to farm areas and life in the country.", context: "They decided to move away from the city and live in a quiet rural town.", synonyms: "countrified, rustic", antonyms: "urban, metropolitan, citified" },
+                { word: "substantial", pos: "adj.", def: "large, important; major, significant; prosperous; not imaginary, material.", context: "The charity received a substantial donation from an anonymous benefactor.", synonyms: "considerable, tangible, big", antonyms: "minor, insignificant, negligible" },
+                { word: "tactful", pos: "adj.", def: "diplomatic, polite, showing skill in dealing with people and delicate situations.", context: "A good manager knows how to give constructive criticism in a tactful way.", synonyms: "diplomatic, discreet, polite", antonyms: "clumsy, indiscreet, rude, tactless" },
+                { word: "tamper", pos: "v.", def: "to meddle with; to interfere with in order to damage or alter.", context: "It is illegal to tamper with medicine bottles in a store.", synonyms: "fool with, mess with, fool around with", antonyms: "leave alone" },
+                { word: "ultimate", pos: "adj.", def: "last, final; most important or extreme; eventual; basic, fundamental.", context: "Winning the championship trophy was their ultimate goal.", synonyms: "farthest, furthest, terminal", antonyms: "first, initial, immediate" },
+                { word: "uncertainty", pos: "n.", def: "doubt, the state of being unsure.", context: "The sudden change in plans caused widespread uncertainty among the staff.", synonyms: "doubtfulness, unsureness, hesitation", antonyms: "certainty, confidence, sureness" }
+            ]
+        };
+
+        // --- Global State ---
+        let currentUser = null;
+        let currentUnit = 1;
+        let activeActivity = null;
+        let unitAccess = { 1: true, 2: false, 3: false, 4: false, 5: false };
+        let historyStack = [];
+        let zoomLevel = 1;
+
+        // Initialize App
+        window.onload = () => {
+            initVisits();
+            loadSettings();
+            setupUnitSelects();
+            navigate('login', false);
+        };
+
+        // --- Utility Functions... ---
+        function initVisits() {
+            let visits = parseInt(localStorage.getItem('ao_visits') || '0');
+            visits++;
+            localStorage.setItem('ao_visits', visits);
+            document.getElementById('global-visit-count').innerText = visits;
+            document.getElementById('header-visit-count').innerText = visits;
+        }
+
+        function loadSettings() {
+            const savedAccess = localStorage.getItem('ao_unit_access');
+            if(savedAccess) unitAccess = JSON.parse(savedAccess);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('ao_unit_access', JSON.stringify(unitAccess));
+        }
+
+        function setupUnitSelects() {
+            const selects = ['header-unit-select', 'dash-unit-select'];
+            selects.forEach(selId => {
+                const sel = document.getElementById(selId);
+                if(sel) {
+                    sel.innerHTML = '';
+                    for(let i=1; i<=5; i++) {
+                        let opt = document.createElement('option');
+                        opt.value = i;
+                        opt.text = `Unit ${i}`;
+                        if(!unitAccess[i] && selId === 'dash-unit-select' && i !== 1) opt.disabled = true;
+                        sel.appendChild(opt);
+                    }
+                    sel.value = currentUnit;
+                }
+            });
+            document.getElementById('banner-active-unit-text').innerText = `Unit ${currentUnit}`;
+        }
+
+        function changeUnitFromDropdown(val) {
+            val = parseInt(val);
+            if(!unitAccess[val] && currentUser) {
+                alertCustom(`Unit ${val} is currently locked by the teacher.`);
+                document.getElementById('header-unit-select').value = currentUnit;
+                document.getElementById('dash-unit-select').value = currentUnit;
+                return;
+            }
+            currentUnit = val;
+            setupUnitSelects();
+            document.getElementById('banner-active-unit-text').innerText = `Unit ${currentUnit}`;
+            alertCustom(`Switched to Unit ${currentUnit}`);
+        }
+
+        function changeZoom(delta) {
+            zoomLevel += delta;
+            if(zoomLevel < 0.8) zoomLevel = 0.8;
+            if(zoomLevel > 1.5) zoomLevel = 1.5;
+            document.getElementById('main-container').style.zoom = zoomLevel;
+        }
+
+        function resetZoom() {
+            zoomLevel = 1;
+            document.getElementById('main-container').style.zoom = zoomLevel;
+        }
+
+        function alertCustom(msg) {
+            const existing = document.querySelector('.toast-message');
+            if(existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function playAudio(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Navigation Logic... ---
+        function navigate(viewId, pushHistory = true) {
+            // Check auth for restricted areas
+            if (viewId === 'student-dash' && !currentUser) {
+                return;
+            }
+
+            document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewId}`);
+            if(target) target.classList.remove('hidden');
+
+            if (pushHistory && viewId !== 'login') {
+                historyStack.push(viewId);
+                updateBackButton();
+            }
+
+            // Header adjustments
+            if (viewId === 'login') {
+                document.getElementById('nav-user-info').classList.add('hidden');
+                document.getElementById('header-visits').classList.add('hidden');
+                historyStack = [];
+                updateBackButton();
+            } else if (viewId === 'student-dash') {
+                document.getElementById('nav-user-info').classList.remove('hidden');
+                document.getElementById('header-visits').classList.remove('hidden');
+                updateDashStats();
+                historyStack = ['student-dash']; // Reset stack to root
+                updateBackButton();
+            }
+
+            // Clean up intervals
+            if (window.wsInterval) clearInterval(window.wsInterval);
+        }
+
+        function handleLogoClick() {
+            if (currentUser) {
+                navigate('student-dash');
+            } else {
+                navigate('login');
+            }
+        }
+
+        function goBack() {
+            if (historyStack.length > 1) {
+                historyStack.pop(); // remove current
+                const prev = historyStack[historyStack.length - 1];
+                navigate(prev, false);
+            } else if (currentUser) {
+                navigate('student-dash');
+            }
+        }
+
+        function updateBackButton() {
+            const btn = document.getElementById('global-back-btn');
+            if (historyStack.length > 1) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        }
+
+        // --- Auth Logic... ---
+        function loginAsStudent() {
+            const fname = document.getElementById('login-fname').value.trim();
+            const lname = document.getElementById('login-lname').value.trim();
+            if(!fname || !lname) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('login-error').classList.add('hidden');
+            
+            // Load user data or create new
+            const userKey = `ao_user_${fname.toLowerCase()}_${lname.toLowerCase()}`;
+            let saved = localStorage.getItem(userKey);
+            if(saved) {
+                currentUser = JSON.parse(saved);
+            } else {
+                currentUser = { firstName: fname, lastName: lname, xp: 0, gamesWon: 0, userKey: userKey };
+            }
+            
+            // First Name in Greeting
+            document.getElementById('dash-greeting-name').innerText = fname;
+            document.getElementById('nav-student-name').innerText = `${fname} ${lname.charAt(0)}.`;
+            document.getElementById('nav-avatar').innerText = fname.charAt(0).toUpperCase();
+            
+            setupUnitSelects();
+            navigate('student-dash');
+        }
+
+        function logout() {
+            if(currentUser) {
+                localStorage.setItem(currentUser.userKey, JSON.stringify(currentUser));
+            }
+            currentUser = null;
+            document.getElementById('login-fname').value = '';
+            document.getElementById('login-lname').value = '';
+            navigate('login');
+        }
+
+        function openTeacherModal() { document.getElementById('modal-teacher').classList.remove('hidden'); }
+        function closeTeacherModal() { 
+            document.getElementById('modal-teacher').classList.add('hidden'); 
+            document.getElementById('teacher-error').classList.add('hidden');
+            document.getElementById('teacher-password').value = '';
+        }
+
+        function verifyTeacher() {
+            const pwd = document.getElementById('teacher-password').value;
+            if(pwd === 'Hannahokap17') {
+                closeTeacherModal();
+                initTeacherDash();
+                navigate('teacher-dash');
+            } else {
+                document.getElementById('teacher-error').classList.remove('hidden');
+            }
+        }
+
+        // --- Dashboard & User Stats... ---
+        function updateDashStats() {
+            if(!currentUser) return;
+            document.getElementById('dash-xp').innerText = currentUser.xp || 0;
+            document.getElementById('nav-xp').innerText = currentUser.xp || 0;
+            document.getElementById('dash-games-won').innerText = currentUser.gamesWon || 0;
+            
+            let wordsCount = vocabData[currentUnit] ? vocabData[currentUnit].length : 0;
+            document.getElementById('dash-mastered').innerText = `0 / ${wordsCount}`;
+            document.getElementById('dash-current-unit-badge').innerText = `Unit ${currentUnit}`;
+            document.getElementById('banner-active-unit-text').innerText = `Unit ${currentUnit}`;
+        }
+
+        function awardXP(amount) {
+            if(!currentUser) return;
+            currentUser.xp = (currentUser.xp || 0) + amount;
+            localStorage.setItem(currentUser.userKey, JSON.stringify(currentUser));
+            updateDashStats();
+        }
+
+        // --- Logging & Tracking... ---
+        function logActivity(activity, scoreStr) {
+            if(!currentUser) return;
+            let logs = JSON.parse(localStorage.getItem('ao_logs') || '[]');
+            logs.unshift({
+                date: new Date().toLocaleString(),
+                student: `${currentUser.firstName} ${currentUser.lastName}`,
+                unit: currentUnit,
+                activity: activity,
+                score: scoreStr
+            });
+            if(logs.length > 50) logs.pop();
+            localStorage.setItem('ao_logs', JSON.stringify(logs));
+        }
+
+        // Export to Google Sheets (CSV) Tracker
+        function exportQuizData() {
+            const logs = JSON.parse(localStorage.getItem('ao_logs') || '[]');
+            const quizLogs = logs.filter(log => log.activity === 'Homework Quiz');
+            
+            if (quizLogs.length === 0) {
+                alertCustom('No quiz data to export yet.');
+                return;
+            }
+            
+            let csvContent = "data:text/csv;charset=utf-8,Date,Student,Unit,Score\n";
+            quizLogs.forEach(row => {
+                let cleanStudent = row.student.replace(/,/g, '');
+                let cleanScore = row.score.replace(/,/g, '');
+                csvContent += `${row.date},${cleanStudent},Unit ${row.unit},${cleanScore}\n`;
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Vocab_Quiz_Tracker.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            alertCustom("Tracker downloaded! You can open this in Google Sheets or Excel.");
+        }
+
+        // --- Teacher Dashboard Functions... ---
+        function initTeacherDash() {
+            // Toggles
+            const container = document.getElementById('teacher-unit-toggles');
+            container.innerHTML = '';
+            for(let i=1; i<=5; i++) {
+                let isUnlocked = unitAccess[i];
+                let btn = document.createElement('button');
+                btn.className = `p-4 rounded-2xl border-2 font-bold transition flex flex-col items-center gap-2 ${isUnlocked ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-500'}`;
+                btn.innerHTML = `<i class="fas fa-${isUnlocked ? 'unlock' : 'lock'} text-xl"></i> Unit ${i}`;
+                btn.onclick = () => {
+                    unitAccess[i] = !unitAccess[i];
+                    saveSettings();
+                    initTeacherDash();
+                };
+                container.appendChild(btn);
+            }
+            
+            // Logs
+            const logs = JSON.parse(localStorage.getItem('ao_logs') || '[]');
+            const table = document.getElementById('progress-log-table');
+            const emptyMsg = document.getElementById('empty-logs-msg');
+            table.innerHTML = '';
+            if(logs.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                logs.forEach(log => {
+                    let tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-500">${log.date}</td>
+                        <td class="px-4 py-3 font-bold">${log.student}</td>
+                        <td class="px-4 py-3">U${log.unit}</td>
+                        <td class="px-4 py-3">${log.activity}</td>
+                        <td class="px-4 py-3 font-semibold ${log.score.includes('100%') ? 'text-green-600' : 'text-slate-700'}">${log.score}</td>
+                    `;
+                    table.appendChild(tr);
+                });
+            }
+        }
+
+        function setAllUnitsAccess(unlocked) {
+            for(let i=1; i<=5; i++) {
+                if(i===1 && !unlocked) unitAccess[i] = true; // U1 always unlocked on "Lock All"
+                else unitAccess[i] = unlocked;
+            }
+            saveSettings();
+            initTeacherDash();
+        }
+
+        function clearLogs() {
+            localStorage.removeItem('ao_logs');
+            initTeacherDash();
+        }
+
+        // --- Activity Routing... ---
+        function startActivity(activityType) {
+            if(!vocabData[currentUnit]) {
+                alertCustom("Data for this unit is coming soon!");
+                return;
+            }
+            
+            activeActivity = activityType;
+            
+            if(activityType === 'study-deeply') initStudyDeeply();
+            else if(activityType === 'flashcards') initFlashcards();
+            else if(activityType === 'games-hub') {
+                document.getElementById('arcade-unit-badge').innerText = `Unit ${currentUnit}`;
+                navigate('games-hub');
+            }
+            else if(activityType === 'quiz') initQuiz();
+        }
+
+        function showResults(title, msg, scoreStr, xpAmount, activityName) {
+            document.getElementById('results-title').innerText = title;
+            document.getElementById('results-message').innerText = msg;
+            document.getElementById('results-score').innerText = scoreStr;
+            document.getElementById('results-xp').innerText = `+${xpAmount}`;
+            
+            if(xpAmount > 0) {
+                awardXP(xpAmount);
+                if(activityName.includes("Game")) {
+                    currentUser.gamesWon = (currentUser.gamesWon || 0) + 1;
+                    localStorage.setItem(currentUser.userKey, JSON.stringify(currentUser));
+                }
+            }
+            logActivity(activityName, `${scoreStr} (+${xpAmount} XP)`);
+            navigate('results');
+        }
+
+        function finishActivity() {
+            navigate('student-dash');
+        }
+
+        // --- Study Deeply... ---
+        function initStudyDeeply() {
+            document.getElementById('study-active-unit-text').innerText = `Unit ${currentUnit}`;
+            const container = document.getElementById('study-list-container');
+            container.innerHTML = '';
+            
+            let words = vocabData[currentUnit];
+            
+            words.forEach((item, index) => {
+                let div = document.createElement('div');
+                div.className = "bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 transition hover:shadow-md";
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-4">
+                            <span class="bg-emerald-100 text-emerald-700 w-8 h-8 rounded-full flex items-center justify-center font-black text-sm">${index + 1}</span>
+                            <div>
+                                <h3 class="text-3xl font-black text-slate-800 capitalize">${item.word}</h3>
+                                <span class="italic text-slate-400 text-base font-serif">${item.pos}</span>
+                            </div>
+                        </div>
+                        <button onclick="playAudio('${item.word}')" class="text-emerald-500 hover:bg-emerald-50 w-12 h-12 rounded-full transition flex items-center justify-center border border-transparent hover:border-emerald-200">
+                            <i class="fas fa-volume-up text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="ml-12">
+                        <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest mt-4 mb-1">Definition</h4>
+                        <p class="text-xl md:text-2xl font-medium text-slate-700">${item.def}</p>
+                        
+                        <div class="bg-slate-50 p-4 rounded-xl mt-4 border border-slate-100">
+                            <h4 class="text-xs font-black text-emerald-600 uppercase tracking-widest mb-1"><i class="fas fa-quote-left mr-1"></i> Context</h4>
+                            <p class="text-lg md:text-xl italic text-slate-600">"${item.context}"</p>
+                        </div>
+                        
+                        <div class="mt-4 flex gap-4">
+                            <button onclick="toggleCollocation(${index})" class="text-sm font-bold text-primary hover:text-sky-700 flex items-center gap-1 transition">
+                                Explore Relatives <i class="fas fa-chevron-down text-xs" id="colloc-icon-${index}"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="colloc-content-${index}" class="collocation-content bg-sky-50 mt-2 rounded-xl">
+                            <div class="p-4 grid grid-cols-2 gap-4">
+                                <div><span class="text-[10px] font-black text-slate-400 uppercase block mb-1">Synonyms</span><span class="text-green-700 font-semibold text-base">${item.synonyms}</span></div>
+                                <div><span class="text-[10px] font-black text-slate-400 uppercase block mb-1">Antonyms</span><span class="text-rose-700 font-semibold text-base">${item.antonyms}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Add a finish button at bottom
+            let finishBtn = document.createElement('button');
+            finishBtn.className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg mt-8 text-lg";
+            finishBtn.innerHTML = "I've Studied These Words <i class='fas fa-check ml-2'></i>";
+            finishBtn.onclick = () => showResults("Study Session Complete", "You reviewed all words.", "Completed", 10, "Study Deeply");
+            container.appendChild(finishBtn);
+            
+            navigate('study-deeply');
+        }
+
+        function toggleCollocation(index) {
+            const content = document.getElementById(`colloc-content-${index}`);
+            const icon = document.getElementById(`colloc-icon-${index}`);
+            if(content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+            } else {
+                content.classList.add('open');
+                icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+            }
+        }
+
+        // --- Flashcards Logic... ---
+        let fcCurrentIndex = 0;
+        let fcWords = [];
+
+        function initFlashcards() {
+            fcWords = [...vocabData[currentUnit]];
+            fcCurrentIndex = 0;
+            document.getElementById('fc-unit-text').innerText = `Unit ${currentUnit}`;
+            
+            const inner = document.getElementById('flashcard-inner');
+            inner.classList.remove('rotate-y-180');
+            
+            updateFlashcardUI();
+            navigate('flashcards');
+        }
+
+        function updateFlashcardUI() {
+            const w = fcWords[fcCurrentIndex];
+            document.getElementById('fc-word').innerText = w.word;
+            document.getElementById('fc-word-back').innerText = w.word;
+            document.getElementById('fc-pos').innerText = w.pos;
+            document.getElementById('fc-def').innerText = w.def;
+            document.getElementById('fc-context').innerText = `"${w.context}"`;
+            document.getElementById('fc-synonyms').innerText = w.synonyms;
+            document.getElementById('fc-antonyms').innerText = w.antonyms;
+            
+            document.getElementById('fc-counter').innerText = `${fcCurrentIndex + 1} / ${fcWords.length}`;
+        }
+
+        function toggleFlashcard() {
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+        }
+
+        function nextFlashcard() {
+            if(fcCurrentIndex < fcWords.length - 1) {
+                fcCurrentIndex++;
+                document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+                setTimeout(updateFlashcardUI, 150);
+            } else {
+                showResults("Flashcards Completed", "You reviewed all cards.", "Completed", 15, "Flashcards");
+            }
+        }
+
+        function prevFlashcard() {
+            if(fcCurrentIndex > 0) {
+                fcCurrentIndex--;
+                document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+                setTimeout(updateFlashcardUI, 150);
+            }
+        }
+
+        // --- Memory Match Game... ---
+        let matchCards = [];
+        let matchFirstSelection = null;
+        let matchPairsFound = 0;
+        let matchTotalPairs = 8; // Max 8 pairs for space
+
+        function initMatchingGame() {
+            let words = [...vocabData[currentUnit]];
+            shuffleArray(words);
+            words = words.slice(0, matchTotalPairs); // Take random 8
+            
+            matchCards = [];
+            words.forEach(w => {
+                matchCards.push({ type: 'word', text: w.word, matchId: w.word });
+                matchCards.push({ type: 'def', text: w.def, matchId: w.word });
+            });
+            
+            shuffleArray(matchCards);
+            
+            const grid = document.getElementById('match-grid');
+            grid.innerHTML = '';
+            matchPairsFound = 0;
+            matchFirstSelection = null;
+            document.getElementById('match-score').innerText = `0 / ${matchTotalPairs}`;
+            
+            matchCards.forEach((c, i) => {
+                let div = document.createElement('div');
+                div.className = "game-card bg-white p-4 rounded-xl shadow-sm border-2 border-slate-200 flex items-center justify-center text-center h-28 md:h-32";
+                div.innerHTML = `<span class="font-bold ${c.type === 'word' ? 'text-xl text-slate-800 capitalize' : 'text-sm text-slate-600'}">${c.text}</span>`;
+                div.dataset.index = i;
+                div.dataset.id = c.matchId;
+                div.onclick = () => handleMatchClick(div, c);
+                grid.appendChild(div);
+            });
+            
+            navigate('game-matching');
+        }
+
+        function handleMatchClick(element, cardData) {
+            if(element.classList.contains('matched') || element.classList.contains('selected')) return;
+            
+            element.classList.add('selected');
+            
+            if(!matchFirstSelection) {
+                matchFirstSelection = { element, data: cardData };
+            } else {
+                const first = matchFirstSelection;
+                matchFirstSelection = null; // lock input briefly
+                
+                if(first.data.matchId === cardData.matchId && first.data.type !== cardData.type) {
+                    // Match found
+                    setTimeout(() => {
+                        first.element.classList.replace('selected', 'matched');
+                        element.classList.replace('selected', 'matched');
+                        matchPairsFound++;
+                        document.getElementById('match-score').innerText = `${matchPairsFound} / ${matchTotalPairs}`;
+                        if(matchPairsFound === matchTotalPairs) {
+                            setTimeout(() => showResults("Match Master!", "You found all pairs.", "100%", 20, "Memory Match Game"), 500);
+                        }
+                    }, 300);
+                } else {
+                    // Wrong match
+                    setTimeout(() => {
+                        first.element.classList.add('wrong');
+                        element.classList.add('wrong');
+                        setTimeout(() => {
+                            first.element.classList.remove('selected', 'wrong');
+                            element.classList.remove('selected', 'wrong');
+                        }, 400);
+                    }, 200);
+                }
+            }
+        }
+
+        // --- Word Search Game... ---
+        let wsGrid = [];
+        let wsWords = [];
+        let wsSize = 12;
+        let wsSection = 1; 
+        let wsIsDragging = false;
+        let wsSelectionPath = [];
+        let wsFoundWords = new Set();
+
+        function openWordSearchSectionModal() {
+            let total = vocabData[currentUnit].length;
+            document.getElementById('ws-sec1-preview').innerText = `First 10 words of U${currentUnit}`;
+            document.getElementById('ws-sec2-preview').innerText = total > 10 ? `Next ${Math.min(10, total-10)} words of U${currentUnit}` : `Not enough words`;
+            document.getElementById('modal-ws-section').classList.remove('hidden');
+        }
+        function closeWordSearchSectionModal() { document.getElementById('modal-ws-section').classList.add('hidden'); }
+
+        function startWordSearchSection(section) {
+            wsSection = section;
+            closeWordSearchSectionModal();
+            let allWords = vocabData[currentUnit].map(w => w.word.toUpperCase().replace(/[^A-Z]/g, ''));
+            
+            let startIdx = (section - 1) * 10;
+            wsWords = allWords.slice(startIdx, startIdx + 10);
+            
+            if(wsWords.length === 0) {
+                alertCustom("Not enough words in this section.");
+                return;
+            }
+
+            document.getElementById('ws-section-badge').innerText = `Section ${section}`;
+            document.getElementById('ws-found-count').innerText = "0";
+            wsFoundWords.clear();
+            
+            generateWordSearchGrid();
+            renderWordSearchUI();
+            navigate('game-wordsearch');
+        }
+
+        function generateWordSearchGrid() {
+            wsGrid = Array(wsSize).fill(null).map(() => Array(wsSize).fill(''));
+            let dirs = [[0,1], [1,0], [1,1], [-1,1]]; // E, S, SE, NE
+            
+            wsWords.forEach(word => {
+                let placed = false;
+                let attempts = 0;
+                while(!placed && attempts < 100) {
+                    let d = dirs[Math.floor(Math.random() * dirs.length)];
+                    let r = Math.floor(Math.random() * wsSize);
+                    let c = Math.floor(Math.random() * wsSize);
+                    
+                    if(canPlaceWord(word, r, c, d)) {
+                        for(let i=0; i<word.length; i++) {
+                            wsGrid[r + i*d[0]][c + i*d[1]] = word[i];
+                        }
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            });
+            
+            // Fill rest
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for(let r=0; r<wsSize; r++){
+                for(let c=0; c<wsSize; c++){
+                    if(wsGrid[r][c] === '') wsGrid[r][c] = letters[Math.floor(Math.random()*26)];
+                }
+            }
+        }
+
+        function canPlaceWord(word, r, c, d) {
+            for(let i=0; i<word.length; i++) {
+                let nr = r + i*d[0];
+                let nc = c + i*d[1];
+                if(nr<0 || nr>=wsSize || nc<0 || nc>=wsSize) return false;
+                if(wsGrid[nr][nc] !== '' && wsGrid[nr][nc] !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function renderWordSearchUI() {
+            const container = document.getElementById('ws-grid');
+            container.style.gridTemplateColumns = `repeat(${wsSize}, minmax(0, 1fr))`;
+            container.innerHTML = '';
+            
+            for(let r=0; r<wsSize; r++){
+                for(let c=0; c<wsSize; c++){
+                    let cell = document.createElement('div');
+                    cell.className = "ws-cell rounded text-sm sm:text-base aspect-square";
+                    cell.innerText = wsGrid[r][c];
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    
+                    // Touch & Mouse Events
+                    cell.addEventListener('mousedown', (e) => startDrag(r, c, e));
+                    cell.addEventListener('mouseenter', (e) => continueDrag(r, c, e));
+                    cell.addEventListener('touchstart', (e) => { e.preventDefault(); startDrag(r, c, e); }, {passive: false});
+                    cell.addEventListener('touchmove', (e) => handleTouchMove(e), {passive: false});
+                    
+                    container.appendChild(cell);
+                }
+            }
+            
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('touchend', endDrag);
+
+            const listContainer = document.getElementById('ws-word-list');
+            listContainer.innerHTML = '';
+            wsWords.forEach(w => {
+                let div = document.createElement('div');
+                div.id = `ws-list-${w}`;
+                div.className = "px-3 py-2 bg-slate-50 rounded-lg border border-slate-100";
+                div.innerText = w;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function startDrag(r, c, e) {
+            wsIsDragging = true;
+            wsSelectionPath = [{r, c}];
+            updateGridVisuals();
+        }
+
+        function continueDrag(r, c, e) {
+            if(!wsIsDragging) return;
+            const start = wsSelectionPath[0];
+            const dr = Math.sign(r - start.r);
+            const dc = Math.sign(c - start.c);
+            const dist = Math.max(Math.abs(r - start.r), Math.abs(c - start.c));
+            
+            wsSelectionPath = [];
+            for(let i=0; i<=dist; i++) {
+                wsSelectionPath.push({r: start.r + i*dr, c: start.c + i*dc});
+            }
+            updateGridVisuals();
+        }
+        
+        function handleTouchMove(e) {
+            if(!wsIsDragging) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const elem = document.elementFromPoint(touch.clientX, touch.clientY);
+            if(elem && elem.classList.contains('ws-cell')) {
+                continueDrag(parseInt(elem.dataset.r), parseInt(elem.dataset.c), null);
+            }
+        }
+
+        function endDrag() {
+            if(!wsIsDragging) return;
+            wsIsDragging = false;
+            
+            let selectedWord = wsSelectionPath.map(p => {
+                if(p.r>=0 && p.r<wsSize && p.c>=0 && p.c<wsSize) return wsGrid[p.r][p.c];
+                return "";
+            }).join('');
+            
+            let revWord = selectedWord.split('').reverse().join('');
+            let matchedWord = null;
+            
+            if(wsWords.includes(selectedWord)) matchedWord = selectedWord;
+            else if(wsWords.includes(revWord)) matchedWord = revWord;
+            
+            if(matchedWord && !wsFoundWords.has(matchedWord)) {
+                wsFoundWords.add(matchedWord);
+                wsSelectionPath.forEach(p => {
+                    let cell = document.querySelector(`.ws-cell[data-r="${p.r}"][data-c="${p.c}"]`);
+                    if(cell) cell.classList.add('ws-found');
+                });
+                document.getElementById(`ws-list-${matchedWord}`).classList.add('ws-word-found');
+                document.getElementById('ws-found-count').innerText = wsFoundWords.size;
+                
+                if(wsFoundWords.size === wsWords.length) {
+                    setTimeout(() => showResults("Word Sleuth!", "You found all words in this section.", "100%", 25, `Word Search Sec ${wsSection}`), 500);
+                }
+            }
+            
+            wsSelectionPath = [];
+            updateGridVisuals();
+        }
+
+        function updateGridVisuals() {
+            document.querySelectorAll('.ws-cell').forEach(c => {
+                if(!c.classList.contains('ws-found')) c.classList.remove('ws-selected');
+            });
+            wsSelectionPath.forEach(p => {
+                let cell = document.querySelector(`.ws-cell[data-r="${p.r}"][data-c="${p.c}"]`);
+                if(cell && !cell.classList.contains('ws-found')) cell.classList.add('ws-selected');
+            });
+        }
+
+        // --- Speed MCQ Game... ---
+        let mcqQuestions = [];
+        let mcqCurrent = 0;
+        let mcqScore = 0;
+
+        function initMCQGame() {
+            let words = [...vocabData[currentUnit]];
+            shuffleArray(words);
+            words = words.slice(0, 10); // 10 questions
+            
+            mcqQuestions = words.map(target => {
+                let options = [target.word];
+                let dists = vocabData[currentUnit].filter(w => w.word !== target.word);
+                shuffleArray(dists);
+                options.push(dists[0].word, dists[1].word, dists[2].word);
+                return { target, options: shuffleArray(options) };
+            });
+            
+            mcqCurrent = 0;
+            mcqScore = 0;
+            loadMCQ();
+            navigate('game-mcq');
+        }
+
+        function loadMCQ() {
+            if(mcqCurrent >= mcqQuestions.length) {
+                let perc = Math.round((mcqScore / mcqQuestions.length) * 100);
+                showResults("Speed Run Complete", `You got ${mcqScore} out of ${mcqQuestions.length} correct.`, `${perc}%`, perc > 70 ? 20 : 5, "Speed MCQ Game");
+                return;
+            }
+            
+            let q = mcqQuestions[mcqCurrent];
+            document.getElementById('mcq-counter').innerText = `${mcqCurrent + 1} / ${mcqQuestions.length}`;
+            document.getElementById('mcq-prompt').innerText = q.target.def;
+            
+            const optsContainer = document.getElementById('mcq-options');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-slate-200 hover:border-orange-400 hover:bg-orange-50 text-slate-800 font-bold py-6 px-6 text-xl md:text-2xl rounded-2xl transition capitalize shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => handleMCQAnswer(btn, opt === q.target.word);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function handleMCQAnswer(btn, isCorrect) {
+            const allBtns = document.getElementById('mcq-options').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true); // lock
+            
+            if(isCorrect) {
+                btn.classList.replace('border-slate-200', 'border-green-500');
+                btn.classList.add('bg-green-100', 'text-green-800');
+                mcqScore++;
+            } else {
+                btn.classList.replace('border-slate-200', 'border-red-500');
+                btn.classList.add('bg-red-100', 'text-red-800', 'shake');
+                // show correct
+                allBtns.forEach(b => {
+                    if(b.innerText.toLowerCase() === mcqQuestions[mcqCurrent].target.word.toLowerCase()) {
+                        b.classList.replace('border-slate-200', 'border-green-500');
+                        b.classList.add('bg-green-50');
+                    }
+                });
+            }
+            
+            setTimeout(() => {
+                mcqCurrent++;
+                loadMCQ();
+            }, 1000);
+        }
+
+        // --- Homework Quiz (Graded)... ---
+        let quizQuestions = [];
+        let quizCurrent = 0;
+        let quizScore = 0;
+
+        function initQuiz() {
+            let words = [...vocabData[currentUnit]];
+            shuffleArray(words);
+            words = words.slice(0, 10);
+            
+            quizQuestions = words.map(target => {
+                let options = [target.word];
+                let dists = vocabData[currentUnit].filter(w => w.word !== target.word);
+                shuffleArray(dists);
+                options.push(dists[0].word, dists[1].word, dists[2].word);
+                return { target, options: shuffleArray(options) };
+            });
+            
+            quizCurrent = 0;
+            quizScore = 0;
+            loadQuizQuestion();
+            navigate('quiz');
+        }
+
+        function loadQuizQuestion() {
+            document.getElementById('quiz-counter').innerText = `Question ${quizCurrent + 1} / ${quizQuestions.length}`;
+            let progress = (quizCurrent / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+            
+            let q = quizQuestions[quizCurrent];
+            document.getElementById('quiz-question').innerText = q.target.def;
+            
+            const optsContainer = document.getElementById('quiz-options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50 text-slate-800 font-bold py-6 px-6 text-xl md:text-2xl rounded-2xl transition capitalize text-left pl-8 relative shadow-sm";
+                btn.innerHTML = `<span class="inline-block w-8 h-8 rounded-full border-2 border-slate-300 mr-4 absolute left-6 top-1/2 -translate-y-1/2"></span> <span class="ml-10">${opt}</span>`;
+                btn.onclick = () => handleQuizAnswer(btn, opt === q.target.word);
+                optsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('quiz-feedback-area').innerHTML = '';
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function handleQuizAnswer(btn, isCorrect) {
+            const allBtns = document.getElementById('quiz-options-container').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+            
+            let circle = btn.querySelector('span.rounded-full');
+            
+            if(isCorrect) {
+                btn.classList.add('border-green-500', 'bg-green-50');
+                circle.classList.add('border-green-500', 'bg-green-500');
+                circle.innerHTML = '<i class="fas fa-check text-white text-xs flex items-center justify-center h-full"></i>';
+                quizScore++;
+                document.getElementById('quiz-feedback-area').innerHTML = '<span class="text-green-600 font-bold text-xl"><i class="fas fa-check-circle"></i> Correct!</span>';
+            } else {
+                btn.classList.add('border-red-500', 'bg-red-50');
+                circle.classList.add('border-red-500', 'bg-red-500');
+                circle.innerHTML = '<i class="fas fa-times text-white text-xs flex items-center justify-center h-full"></i>';
+                document.getElementById('quiz-feedback-area').innerHTML = `<span class="text-red-600 font-bold text-xl"><i class="fas fa-times-circle"></i> Incorrect. The answer is <span class="capitalize">${quizQuestions[quizCurrent].target.word}</span>.</span>`;
+                
+                allBtns.forEach(b => {
+                    if(b.innerText.toLowerCase().trim() === quizQuestions[quizCurrent].target.word.toLowerCase()) {
+                        b.classList.add('border-green-400');
+                    }
+                });
+            }
+            
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            quizCurrent++;
+            if(quizCurrent >= quizQuestions.length) {
+                let perc = Math.round((quizScore / quizQuestions.length) * 100);
+                showResults("Quiz Complete!", `Final Score: ${quizScore}/${quizQuestions.length}`, `${perc}%`, perc > 60 ? 30 : 10, "Homework Quiz");
+            } else {
+                loadQuizQuestion();
+            }
+        }
+    </script>
+</body>
+</html>
